@@ -1,20 +1,14 @@
-# Use official Node image
-FROM node:18
-
-# Create app directory
+#step1 Build Stage 
+FROM node:18 As build 
 WORKDIR /app
-
-# Copy package files first (for caching)
 COPY package*.json ./
-
-# Install dependencies
-RUN npm install
-
-# Copy the rest of the application code
+RUN npm insatll
 COPY . .
 
-# Expose port
+# stage 2 - Runtime Stage 
+FROM node:18-slim
+WORKDIR /app
+COPY --from=build /app /app
 EXPOSE 3000
+CMD ["node","index.js"]
 
-# Start the application
-CMD ["node", "index.js"]
